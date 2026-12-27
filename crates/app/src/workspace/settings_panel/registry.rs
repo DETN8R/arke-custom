@@ -1088,6 +1088,37 @@ pub(super) static ROWS: &[Row] = &[
     .sub()
     .words(&["close", "double click"])
     .holds(on_off!(double_click_closes_tab)),
+    // (Custom) A card of its own: how narrow tabs on top get; under it, the active one kept
+    // full width.
+    Row::new(
+        (P::TabsWindows, G::Tabs, 16),
+        "tab-min-width",
+        "settings.tab_min_width",
+        tabs_sidebar::tab_min_width,
+    )
+    .words(&["width", "narrow", "shrink", "scroll"])
+    .holds(plain!(tab_min_width, |s| label_of(
+        &tabs_sidebar::tab_min_width_options(),
+        &s.tab_min_width
+    ))),
+    Row::new(
+        (P::TabsWindows, G::Tabs, 17),
+        "active-tab-full",
+        "settings.active_tab_full",
+        tabs_sidebar::active_tab_full,
+    )
+    .sub()
+    .words(&["width", "active", "full name"])
+    .holds(on_off!(active_tab_full)),
+    Row::new(
+        (P::TabsWindows, G::Tabs, 18),
+        "tab-hover-scroll",
+        "settings.tab_hover_scroll",
+        tabs_sidebar::tab_hover_scroll,
+    )
+    .sub()
+    .words(&["scroll", "hover", "arrow"])
+    .holds(on_off!(tab_hover_scroll)),
     Row::new(
         (P::TabsWindows, G::Tabs, 20),
         "one-tab-per-folder",

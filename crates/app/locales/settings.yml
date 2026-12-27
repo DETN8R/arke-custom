@@ -8996,3 +8996,15 @@ settings.search_default_arke:
   uk: Власні файли Arke
   sk: Vlastné súbory Arke
   cs: Vlastní soubory Arke
+settings.tab_min_width:
+  en: Tab width
+settings.tab_min_width_icon:
+  en: Icon only
+settings.tab_min_width_narrow:
+  en: Narrow
+settings.tab_min_width_wide:
+  en: Wide (Arke default)
+settings.active_tab_full:
+  en: Keep the active tab full width
+settings.tab_hover_scroll:
+  en: Scroll tabs by hovering over the arrows

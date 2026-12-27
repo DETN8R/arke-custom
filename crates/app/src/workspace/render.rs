@@ -654,6 +654,11 @@ impl Workspace {
         // Its highlight travels to the new one when it changes (#605).
         let shown_id = self.tabs.get(shown).map(|t| t.id);
         self.sidebar.read(cx).tabs_glide[side].target(shown_id.as_ref());
+        // (Custom) How narrow the tabs get, and whether the active one keeps its width.
+        let (tab_min_w, active_full) = {
+            let s = &SettingsStore::global(cx).read(cx).settings;
+            (tabstrip::tab_min_width(s.tab_min_width), s.active_tab_full)
+        };
         let tabs: Vec<AnyElement> = part
             .tabs
             .clone()
@@ -681,12 +686,16 @@ impl Workspace {
                         )
                     })
                     .when_some(pinned_w, |d, w| d.w(w).flex_none())
-                    // Down to a width that keeps the titles apart (#533); past that the strip
-                    // scrolls.
+                    // Down to the width set in Settings › Tabs (#533); past that the strip
+                    // scrolls. With "Keep the active tab full width" on, the tab shown keeps
+                    // its normal width and only the others shrink.
                     .when(!pinned && !in_title, |d| {
-                        d.w(self.unpinned_tab_width(side))
-                            .min_w(crate::theme::scaled_px(tabstrip::TAB_MIN_W))
-                            .flex_shrink(1.)
+                        let d = d.w(self.unpinned_tab_width(side));
+                        if active_full && self.shown_on_strip(ix) {
+                            d.flex_none()
+                        } else {
+                            d.min_w(tab_min_w).flex_shrink(1.)
+                        }
                     })
                     // In the title bar every tab gives way, down to its icon, before the "All
                     // tabs" list shows (U-2-4).

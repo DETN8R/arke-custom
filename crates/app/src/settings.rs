@@ -1092,6 +1092,13 @@ pub(crate) struct Settings {
     pub(crate) one_tab_per_folder: bool,
     /// A double click on a tab closes it, but for a pinned one (#471).
     pub(crate) double_click_closes_tab: bool,
+    /// (Custom) The narrowest an unpinned tab on top gets before the strip scrolls, in logical
+    /// pixels at 100% (`tabstrip::tab_min_width` clamps it).
+    pub(crate) tab_min_width: u32,
+    /// (Custom) The active tab on top keeps its normal width while the others shrink.
+    pub(crate) active_tab_full: bool,
+    /// (Custom) Resting the pointer on a scroll button of the tabs on top scrolls them.
+    pub(crate) tab_hover_scroll: bool,
     /// What Ctrl+T does (#90).
     pub(crate) new_tab: NewTabAction,
     /// The folder of [`NewTabAction::Folder`]; kept while another action is chosen.
@@ -1525,6 +1532,9 @@ impl Default for Settings {
             tab_strip_place: TabStripPlace::default(),
             one_tab_per_folder: true,
             double_click_closes_tab: false,
+            tab_min_width: 56,
+            active_tab_full: true,
+            tab_hover_scroll: true,
             new_tab: NewTabAction::default(),
             new_tab_folder: None,
             last_tab: LastTabAction::default(),

@@ -58,6 +58,57 @@ pub(super) fn tab_double_click(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> 
     )
 }
 
+/// (Custom) How narrow the tabs on top get before the strip scrolls, in logical pixels at 100%
+/// (`tabstrip::tab_min_width`): to the icon, narrow, or upstream Arke's 160.
+pub(super) fn tab_min_width_options() -> [(u32, Cow<'static, str>); 3] {
+    [
+        (56, t!("settings.tab_min_width_icon")),
+        (100, t!("settings.tab_min_width_narrow")),
+        (160, t!("settings.tab_min_width_wide")),
+    ]
+}
+
+/// (Custom) A card of its own: how narrow tabs on top get. Dimmed with the tabs at the side.
+pub(super) fn tab_min_width(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
+    let row = card(
+        Icon::TabsTop,
+        t!("settings.tab_min_width"),
+        None,
+        choice(
+            "tab-min-width",
+            &tab_min_width_options(),
+            p.s.tab_min_width,
+            |st, v: u32| st.tab_min_width = v,
+            p.ui,
+        ),
+    );
+    needs(p.s.tab_layout == TabLayout::Horizontal, row)
+}
+
+/// (Custom) Under the tab width card: the active tab on top keeps its normal width while the
+/// others shrink. Dimmed with the tabs at the side.
+pub(super) fn active_tab_full(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
+    let row = sub_row(
+        t!("settings.active_tab_full"),
+        switch("active-tab-full", p.s.active_tab_full, |st| {
+            st.active_tab_full = !st.active_tab_full;
+        }),
+    );
+    needs(p.s.tab_layout == TabLayout::Horizontal, row)
+}
+
+/// (Custom) Under the tab width card: resting the pointer on a scroll arrow scrolls the tabs.
+/// Dimmed with the tabs at the side.
+pub(super) fn tab_hover_scroll(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
+    let row = sub_row(
+        t!("settings.tab_hover_scroll"),
+        switch("tab-hover-scroll", p.s.tab_hover_scroll, |st| {
+            st.tab_hover_scroll = !st.tab_hover_scroll;
+        }),
+    );
+    needs(p.s.tab_layout == TabLayout::Horizontal, row)
+}
+
 pub(super) fn one_tab_per_folder(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
     card(
         Icon::TabOpen,

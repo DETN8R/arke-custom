@@ -28,10 +28,31 @@ use crate::assets::Icon;
 use crate::theme;
 
 /// The narrowest an unpinned tab on top gets (logical pixels at 100%) before the strip scrolls
-/// instead. It leaves 122 px of title on an inactive tab and 98 px on the active or hovered one
-/// (its close button takes the rest): about 7 and 6 CJK characters at the 14 px UI size, about 16
-/// and 12 Latin ones, so tabs on similar folders still read apart.
+/// instead, when the setting holds something unusable. Upstream Arke fixes it at 160; here it is
+/// `Settings::tab_min_width` (Settings › Tabs), read by [`tab_min_width`].
 pub(super) const TAB_MIN_W: f32 = 56.;
+
+/// (Custom) How long the pointer rests on a scroll button before the strip starts gliding.
+const HOVER_SCROLL_DELAY_MS: u64 = 150;
+/// (Custom) Time between the glide's steps: about 60 a second.
+const HOVER_SCROLL_TICK_MS: u64 = 16;
+/// (Custom) How far each step moves the strip (logical pixels at 100%): about 500 px a second.
+const HOVER_SCROLL_STEP: f32 = 8.;
+
+/// The narrowest width Settings may set: the icon and the active tab's close button.
+const TAB_MIN_W_LOWEST: u32 = 40;
+/// The widest it may set: a normal tab's width, so tabs never grow from it.
+const TAB_MIN_W_HIGHEST: u32 = 200;
+
+/// The narrowest an unpinned tab on top gets before the strip scrolls, at the current scale.
+pub(super) fn tab_min_width(setting: u32) -> Pixels {
+    let base = if setting == 0 {
+        TAB_MIN_W
+    } else {
+        setting.clamp(TAB_MIN_W_LOWEST, TAB_MIN_W_HIGHEST) as f32
+    };
+    theme::scaled_px(base)
+}
 
 /// The narrowest a tab in the title bar gets (logical pixels at 100%) before the "All tabs"
 /// button shows (U-2-4): its icon and, on the active one, its close button.
@@ -174,6 +195,9 @@ pub(super) struct Strip {
     /// leaves the strip (#488), as in Chrome: the next tab's close button comes under the
     /// pointer, so several can be closed in a row.
     pub(super) hold: std::cell::Cell<Option<Pixels>>,
+    /// (Custom) While the pointer rests on a scroll button: the loop moving the strip that way.
+    /// Dropping it stops the scrolling.
+    pub(super) hover_scroll: Option<gpui::Task<()>>,
 }
 
 /// Whether the tabs overflow the strip and which ways it can scroll, as last laid out.
@@ -309,6 +333,54 @@ impl Workspace {
         }
     }
 
+    /// (Custom) The pointer came onto (`over`) or left a scroll button on the strip `side`: after a
+    /// short pause, the strip glides that way until the pointer leaves or it reaches the end.
+    fn hover_scroll(&mut self, side: usize, forward: bool, over: bool, cx: &mut Context<Self>) {
+        if !over {
+            self.strips[side].hover_scroll = None;
+            return;
+        }
+        let task = cx.spawn(async move |this, cx| {
+            // A pointer only passing over the button doesn't scroll.
+            cx.background_executor()
+                .timer(std::time::Duration::from_millis(HOVER_SCROLL_DELAY_MS))
+                .await;
+            loop {
+                let more = this
+                    .update(cx, |ws, cx| ws.nudge_strip(side, forward, cx))
+                    .unwrap_or(false);
+                if !more {
+                    break;
+                }
+                cx.background_executor()
+                    .timer(std::time::Duration::from_millis(HOVER_SCROLL_TICK_MS))
+                    .await;
+            }
+        });
+        self.strips[side].hover_scroll = Some(task);
+    }
+
+    /// (Custom) One step of [`Self::hover_scroll`]: moves the strip `side` a little that way.
+    /// Whether it can go on.
+    fn nudge_strip(&mut self, side: usize, forward: bool, cx: &mut Context<Self>) -> bool {
+        let scroll = &self.strips[side].scroll;
+        let offset = scroll.offset();
+        // The offset runs from 0 (the start shown) down to minus the largest scroll.
+        let lowest = -scroll.max_offset().x;
+        let step = theme::scaled_px(HOVER_SCROLL_STEP);
+        let x = if forward {
+            (offset.x - step).max(lowest)
+        } else {
+            (offset.x + step).min(Pixels::ZERO)
+        };
+        if x == offset.x {
+            return false;
+        }
+        scroll.set_offset(point(x, offset.y));
+        cx.notify();
+        x != lowest && x != Pixels::ZERO
+    }
+
     /// The scroll button at the start (`forward` false) or the end of the strip, drawn while the
     /// tabs overflow; dimmed once the strip is scrolled all the way that way (#541).
     pub(super) fn strip_scroll_button(
@@ -318,6 +390,11 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let side = part.side;
+        // (Custom) Resting the pointer on the button scrolls too (Settings › Tabs).
+        let hover_scrolls = crate::settings::SettingsStore::global(cx)
+            .read(cx)
+            .settings
+            .tab_hover_scroll;
         let (id, label) = if forward {
             ("strip-scroll-right", t!("sidebar.scroll_tabs_right"))
         } else {
@@ -341,6 +418,12 @@ impl Workspace {
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         this.scroll_strip(side, forward, cx);
                     }))
+            })
+            // Outside `enabled`: leaving the button must still stop the scrolling.
+            .when(hover_scrolls, |d| {
+                d.on_hover(cx.listener(move |this, over: &bool, _, cx| {
+                    this.hover_scroll(side, forward, *over, cx);
+                }))
             })
             .child(
                 svg()
