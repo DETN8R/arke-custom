@@ -31,7 +31,7 @@ use crate::theme;
 /// instead. It leaves 122 px of title on an inactive tab and 98 px on the active or hovered one
 /// (its close button takes the rest): about 7 and 6 CJK characters at the 14 px UI size, about 16
 /// and 12 Latin ones, so tabs on similar folders still read apart.
-pub(super) const TAB_MIN_W: f32 = 160.;
+pub(super) const TAB_MIN_W: f32 = 56.;
 
 /// The narrowest a tab in the title bar gets (logical pixels at 100%) before the "All tabs"
 /// button shows (U-2-4): its icon and, on the active one, its close button.

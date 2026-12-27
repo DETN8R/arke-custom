@@ -1,0 +1,20 @@
+name: build-custom
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+      - name: build
+        shell: bash
+        run: cargo build --profile release-fast -p arke-app --bin arke --locked
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arke-custom
+          path: target/release-fast/arke.exe
+          if-no-files-found: error
+          retention-days: 14
