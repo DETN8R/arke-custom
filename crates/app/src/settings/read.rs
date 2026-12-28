@@ -207,7 +207,9 @@ macro_rules! settings {
 settings! {
     plain:
         recycle_pinned one_tab_per_folder
-        double_click_closes_tab tab_min_width active_tab_full tab_hover_scroll preview_pane
+        double_click_closes_tab tab_min_width active_tab_full tab_hover_scroll sidebar_history
+        sidebar_history_count history_switches_tab
+        history_hide_favorites history_new_tab sidebar_history_collapsed preview_pane
         external_preview external_preview_switch global_search search_skip_build_dirs
         search_history remember_folders remember_commands home_recent_files
         search_network_auto

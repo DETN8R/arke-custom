@@ -51,6 +51,8 @@ mod actions;
 mod favorites;
 mod foot;
 mod groups;
+mod history;
+pub(in crate::workspace) use history::forget_recent_under;
 mod layout;
 mod menu;
 mod pin_drag;
@@ -636,6 +638,8 @@ pub(crate) struct Sidebar {
     /// Where each drive's or folder's rows start among the rows being drawn, with its
     /// `layout::marks::place_key`; only while the layout editor is open.
     pub(super) place_starts: std::cell::RefCell<Vec<(usize, u64)>>,
+    /// (Custom) Which of the History's folders were found gone, checked in the background.
+    history_check: std::cell::RefCell<history::HistoryCheck>,
     /// Whether [`Self::sections_flip`] notes where the rows are (the editor is open).
     pub(super) sections_flip_on: std::cell::Cell<bool>,
 }
@@ -712,6 +716,7 @@ impl Sidebar {
             tabs_glide: Default::default(),
             sections_flip: std::rc::Rc::default(),
             place_starts: std::cell::RefCell::default(),
+            history_check: std::cell::RefCell::default(),
             sections_flip_on: std::cell::Cell::new(false),
         }
     }
@@ -931,6 +936,12 @@ impl Sidebar {
 pub(super) enum SidebarEvent {
     /// A row of `path` was clicked (`modifiers`: Ctrl opens it in a new tab).
     Open {
+        path: PathBuf,
+        modifiers: gpui::Modifiers,
+    },
+    /// (Custom) A History row of `path` was clicked: a tab already showing it comes forward
+    /// (when `Settings::history_switches_tab` is on), otherwise it opens as [`Self::Open`] does.
+    OpenHistory {
         path: PathBuf,
         modifiers: gpui::Modifiers,
     },

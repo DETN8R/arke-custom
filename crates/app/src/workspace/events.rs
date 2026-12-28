@@ -126,6 +126,8 @@ impl Workspace {
             s.state.remember(path, s.settings.remember_folders);
             s.remember_share(path, cx);
         });
+        // (Custom) The sidebar's History lists the folder just visited.
+        self.sidebar.update(cx, |_, cx| cx.notify());
         self.pane_navigated(tab_ix, pane_ix, path, cx);
     }
 
@@ -285,10 +287,17 @@ impl Workspace {
             ExplorerEvent::RemoteChanged(path) => self.reload_remote(path, Some(source), cx),
             ExplorerEvent::FoldersChanged { dir, gone, new } => {
                 self.tree_names_changed(dir, gone, new, cx);
+                // (Custom) A folder may have gone: History looks at its folders again.
+                if !gone.is_empty() {
+                    self.sidebar.update(cx, |s, cx| s.history_stale(cx));
+                }
             }
             ExplorerEvent::PathsGone(paths) => {
                 self.tree_folders_changed(paths, &[], cx);
                 self.relist_gone_folders(paths, cx);
+                // (Custom) Deleted or moved away here: gone from the recent folders for good.
+                crate::workspace::sidebar::forget_recent_under(paths, cx);
+                self.sidebar.update(cx, |s, cx| s.history_stale(cx));
             }
             ExplorerEvent::FolderRescanned(dir) => self.tree_folder_rescanned(dir, cx),
             ExplorerEvent::WindowMenu(position) => self.open_window_menu(*position, window, cx),

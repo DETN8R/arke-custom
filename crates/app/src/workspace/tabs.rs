@@ -1175,6 +1175,56 @@ impl Workspace {
         true
     }
 
+    /// (Custom) A History row was clicked: with `Settings::history_switches_tab` on, a tab
+    /// already showing `path` (on this side first, then the other) becomes the active one.
+    /// Otherwise it opens in a new tab in front (`Settings::history_new_tab`), or in the current
+    /// tab as any sidebar row does ([`Self::open_clicked`]). With Ctrl held it always opens in a
+    /// new tab, brought forward, even when a tab shows it already.
+    pub(super) fn open_history_clicked(
+        &mut self,
+        path: PathBuf,
+        modifiers: gpui::Modifiers,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        // Gone since the History last looked (a local folder; a network one is only checked in
+        // the background, where a server that doesn't answer can't hold up the window): it
+        // leaves the list instead of opening.
+        if !arke_core::fs::is_network_path(&path) && !path.is_dir() {
+            super::sidebar::forget_recent_under(std::slice::from_ref(&path), cx);
+            self.sidebar.update(cx, |s, cx| s.history_stale(cx));
+            return;
+        }
+        if modifiers.control {
+            let at = self.end_of_tabs();
+            self.open_tab(path, at, true, window, cx);
+            return;
+        }
+        let (switch, new_tab) = SettingsStore::try_global(cx).map_or((false, false), |g| {
+            let s = &g.read(cx).settings;
+            (s.history_switches_tab, s.history_new_tab)
+        });
+        if switch {
+            let right = self.is_right(self.active);
+            let found = self.tab_showing(&path, right, cx).or_else(|| {
+                self.sides
+                    .is_some()
+                    .then(|| self.tab_showing(&path, !right, cx))
+                    .flatten()
+            });
+            if let Some((tab, pane)) = found {
+                self.activate_pane(tab, pane, window, cx);
+                return;
+            }
+        }
+        if new_tab {
+            let at = self.end_of_tabs();
+            self.open_tab(path, at, true, window, cx);
+            return;
+        }
+        self.open_clicked(path, modifiers, window, cx);
+    }
+
     /// A click on a folder in the sidebar: opens it here, or with Ctrl in a new tab, in the
     /// background or with Shift too in front, as a link in a browser (#291).
     pub(super) fn open_clicked(

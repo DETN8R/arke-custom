@@ -1198,6 +1198,54 @@ pub(super) static ROWS: &[Row] = &[
     )
     .words(&["this pc", "tree"])
     .holds(on_off!(sidebar_follow)),
+    // (Custom) The History list of folders visited lately, and how many it lists.
+    Row::new(
+        (P::SidebarHome, G::Sidebar, 30),
+        "sidebar-history",
+        "settings.sidebar_history",
+        tabs_sidebar::sidebar_history,
+    )
+    .words(&["history", "recent", "visited"])
+    .holds(on_off!(sidebar_history)),
+    Row::new(
+        (P::SidebarHome, G::Sidebar, 31),
+        "sidebar-history-count",
+        "settings.sidebar_history_count",
+        tabs_sidebar::sidebar_history_count,
+    )
+    .sub()
+    .words(&["history", "recent"])
+    .holds(plain!(sidebar_history_count, |s| label_of(
+        &tabs_sidebar::sidebar_history_count_options(),
+        &s.sidebar_history_count
+    ))),
+    Row::new(
+        (P::SidebarHome, G::Sidebar, 32),
+        "history-switches-tab",
+        "settings.history_switches_tab",
+        tabs_sidebar::history_switches_tab,
+    )
+    .sub()
+    .words(&["history", "tab", "switch"])
+    .holds(on_off!(history_switches_tab)),
+    Row::new(
+        (P::SidebarHome, G::Sidebar, 33),
+        "history-new-tab",
+        "settings.history_new_tab",
+        tabs_sidebar::history_new_tab,
+    )
+    .sub()
+    .words(&["history", "tab", "new tab"])
+    .holds(on_off!(history_new_tab)),
+    Row::new(
+        (P::SidebarHome, G::Sidebar, 34),
+        "history-hide-favorites",
+        "settings.history_hide_favorites",
+        tabs_sidebar::history_hide_favorites,
+    )
+    .sub()
+    .words(&["history", "favorites", "pinned"])
+    .holds(on_off!(history_hide_favorites)),
     // The sections shown and their order are arranged in the sidebar itself (`layout.rs`,
     // R-10): hidden ones come back from its menus, and "Reset all" keeps them as the user's own.
     Row::new(

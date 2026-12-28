@@ -5293,3 +5293,7 @@ layout.shown_done:
   uk: "Показано: %{name}"
   sk: "Zobrazené: %{name}"
   cs: "Zobrazeno: %{name}"
+sidebar.history:
+  en: History
+sidebar.history_clear:
+  en: Clear history

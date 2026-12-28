@@ -96,6 +96,9 @@ impl Workspace {
             SidebarEvent::Open { path, modifiers } => {
                 self.open_clicked(path.clone(), *modifiers, window, cx);
             }
+            SidebarEvent::OpenHistory { path, modifiers } => {
+                self.open_history_clicked(path.clone(), *modifiers, window, cx);
+            }
             SidebarEvent::OpenMiddle { path, modifiers } => {
                 self.open_middle_clicked(path.clone(), *modifiers, window, cx);
             }

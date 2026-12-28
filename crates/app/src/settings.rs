@@ -1099,6 +1099,18 @@ pub(crate) struct Settings {
     pub(crate) active_tab_full: bool,
     /// (Custom) Resting the pointer on a scroll button of the tabs on top scrolls them.
     pub(crate) tab_hover_scroll: bool,
+    /// (Custom) The sidebar lists the folders visited lately (History), under the places.
+    pub(crate) sidebar_history: bool,
+    /// (Custom) How many folders the sidebar's History lists.
+    pub(crate) sidebar_history_count: u32,
+    /// (Custom) A click on a History folder already open in a tab switches to that tab.
+    pub(crate) history_switches_tab: bool,
+    /// (Custom) The sidebar's History leaves out folders that are favorites.
+    pub(crate) history_hide_favorites: bool,
+    /// (Custom) A History folder that no tab shows opens in a new tab, not the current one.
+    pub(crate) history_new_tab: bool,
+    /// (Custom) The sidebar's History is folded to its heading.
+    pub(crate) sidebar_history_collapsed: bool,
     /// What Ctrl+T does (#90).
     pub(crate) new_tab: NewTabAction,
     /// The folder of [`NewTabAction::Folder`]; kept while another action is chosen.
@@ -1535,6 +1547,12 @@ impl Default for Settings {
             tab_min_width: 56,
             active_tab_full: true,
             tab_hover_scroll: true,
+            sidebar_history: true,
+            sidebar_history_count: 10,
+            history_switches_tab: true,
+            history_hide_favorites: true,
+            history_new_tab: true,
+            sidebar_history_collapsed: false,
             new_tab: NewTabAction::default(),
             new_tab_folder: None,
             last_tab: LastTabAction::default(),

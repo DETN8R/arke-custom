@@ -579,7 +579,9 @@ impl Sidebar {
         self.tiles_below.set(runs.below.contains(&Item::Favorites));
         // This PC or Network sets it again where it is drawn.
         self.here_row.set(None);
-        let items = self.place_rows(&runs.above, false, current.as_deref(), &places, cx);
+        let mut items = self.place_rows(&runs.above, false, current.as_deref(), &places, cx);
+        // (Custom) The History list, under the places above the tabs.
+        items.extend(self.render_history(current.as_deref(), &places, cx));
         // The tabs come first: the line is under them and sets their height, not the places'. It
         // sets the sections apart from them, so the first has no rule of its own (#2267).
         let lead = Self::tabs_lead(cx);

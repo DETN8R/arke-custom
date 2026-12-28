@@ -210,6 +210,79 @@ pub(super) fn sidebar_peek(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyE
     )
 }
 
+/// (Custom) The sidebar's History list of folders visited lately, on or off.
+pub(super) fn sidebar_history(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
+    card(
+        Icon::History,
+        t!("settings.sidebar_history"),
+        None,
+        switch("sidebar-history", p.s.sidebar_history, |st| {
+            st.sidebar_history = !st.sidebar_history;
+        }),
+    )
+}
+
+/// (Custom) How many folders the sidebar's History lists.
+pub(super) fn sidebar_history_count_options() -> [(u32, Cow<'static, str>); 4] {
+    [
+        (5, Cow::Borrowed("5")),
+        (10, Cow::Borrowed("10")),
+        (15, Cow::Borrowed("15")),
+        (20, Cow::Borrowed("20")),
+    ]
+}
+
+/// (Custom) Under the History card: how many folders it lists. Dimmed while History is off.
+pub(super) fn sidebar_history_count(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
+    let row = sub_row(
+        t!("settings.sidebar_history_count"),
+        choice(
+            "sidebar-history-count",
+            &sidebar_history_count_options(),
+            p.s.sidebar_history_count,
+            |st, v: u32| st.sidebar_history_count = v,
+            p.ui,
+        ),
+    );
+    needs(p.s.sidebar_history, row)
+}
+
+/// (Custom) Under the History card: a click on a folder already open in a tab switches to it.
+/// Dimmed while History is off.
+pub(super) fn history_switches_tab(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
+    let row = sub_row(
+        t!("settings.history_switches_tab"),
+        switch("history-switches-tab", p.s.history_switches_tab, |st| {
+            st.history_switches_tab = !st.history_switches_tab;
+        }),
+    );
+    needs(p.s.sidebar_history, row)
+}
+
+/// (Custom) Under the History card: a folder no tab shows opens in a new tab, not over the
+/// current one. Dimmed while History is off.
+pub(super) fn history_new_tab(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
+    let row = sub_row(
+        t!("settings.history_new_tab"),
+        switch("history-new-tab", p.s.history_new_tab, |st| {
+            st.history_new_tab = !st.history_new_tab;
+        }),
+    );
+    needs(p.s.sidebar_history, row)
+}
+
+/// (Custom) Under the History card: folders that are favorites aren't listed again. Dimmed while
+/// History is off.
+pub(super) fn history_hide_favorites(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
+    let row = sub_row(
+        t!("settings.history_hide_favorites"),
+        switch("history-hide-favorites", p.s.history_hide_favorites, |st| {
+            st.history_hide_favorites = !st.history_hide_favorites;
+        }),
+    );
+    needs(p.s.sidebar_history, row)
+}
+
 pub(super) fn sidebar_follow(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
     card(
         Icon::Subfolders,

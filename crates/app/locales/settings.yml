@@ -9008,3 +9008,13 @@ settings.active_tab_full:
   en: Keep the active tab full width
 settings.tab_hover_scroll:
   en: Scroll tabs by hovering over the arrows
+settings.sidebar_history:
+  en: Show History in the sidebar
+settings.sidebar_history_count:
+  en: Folders in History
+settings.history_switches_tab:
+  en: Switch to a folder's tab if it is already open
+settings.history_hide_favorites:
+  en: Leave favorites out of History
+settings.history_new_tab:
+  en: Open folders that aren't open yet in a new tab
