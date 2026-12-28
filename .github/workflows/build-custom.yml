@@ -12,7 +12,7 @@ jobs:
       - name: build
         shell: bash
         run: cargo build --profile release-fast -p arke-app --bin arke --locked
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: arke-custom
           path: target/release-fast/arke.exe
