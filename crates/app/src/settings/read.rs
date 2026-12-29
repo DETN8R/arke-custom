@@ -209,7 +209,8 @@ settings! {
         recycle_pinned one_tab_per_folder
         double_click_closes_tab tab_min_width active_tab_full tab_hover_scroll sidebar_history
         sidebar_history_count history_switches_tab
-        history_hide_favorites history_new_tab sidebar_history_collapsed preview_pane
+        history_hide_favorites history_new_tab sidebar_history_collapsed folder_sort_own
+        folder_sort_descending preview_pane
         external_preview external_preview_switch global_search search_skip_build_dirs
         search_history remember_folders remember_commands home_recent_files
         search_network_auto
@@ -235,7 +236,7 @@ settings! {
         onboarding_done onboarding_offered start_folder start_workspace new_tab_folder;
     lenient:
         tab_layout tab_strip_place new_tab last_tab density search_default theme dark_shade file_icons accent
-        tint material copy_path_style start_location sort_by folders default_view nav_scope
+        tint material copy_path_style start_location sort_by folder_sort_by folders default_view nav_scope
         language drag_default update_channel_choice group_by;
     lists:
         pinned favorite_groups favorite_files search_network search_network_excluded

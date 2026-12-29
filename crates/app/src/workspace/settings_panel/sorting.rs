@@ -14,7 +14,8 @@ use gpui::{
 use rust_i18n::t;
 
 use super::rows::{
-    Flag, card, choice, choice_flagged, readable, set, sub_row, switch, text_button, two_controls,
+    Flag, card, choice, choice_flagged, needs, readable, set, sub_row, switch, text_button,
+    two_controls,
 };
 use super::{Page, SettingsPanel};
 use crate::a11y::A11yExt as _;
@@ -257,6 +258,62 @@ pub(super) fn folder_order(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyE
             p.ui,
         ),
     )
+}
+
+/// (Custom) Under "Folders": the folders kept apart get an order of their own (by name while
+/// files go by date, say). Dimmed while folders are mixed with files.
+pub(super) fn folder_sort_own(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
+    let row = sub_row(
+        t!("settings.folder_sort_own"),
+        switch("folder-sort-own", p.s.folder_sort_own, |st| {
+            st.folder_sort_own = !st.folder_sort_own;
+        }),
+    );
+    needs(p.s.folders != FolderOrder::Mixed, row)
+}
+
+/// (Custom) The columns the folders' own order can go by.
+pub(super) fn folder_sort_by_options() -> [(SortBy, Cow<'static, str>); 3] {
+    [
+        (SortBy::Name, t!("col.name")),
+        (SortBy::Modified, t!("col.modified")),
+        (SortBy::Created, t!("col.created")),
+    ]
+}
+
+/// (Custom) The column of the folders' own order. Dimmed while it is off.
+pub(super) fn folder_sort_by(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
+    let row = sub_row(
+        t!("settings.folder_sort_by"),
+        choice(
+            "folder-sort-by",
+            &folder_sort_by_options(),
+            p.s.folder_sort_by,
+            |st, v| st.folder_sort_by = v,
+            p.ui,
+        ),
+    );
+    needs(folder_sort_on(p.s), row)
+}
+
+/// (Custom) The direction of the folders' own order. Dimmed while it is off.
+pub(super) fn folder_sort_direction(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
+    let row = sub_row(
+        t!("settings.folder_sort_direction"),
+        choice(
+            "folder-sort-direction",
+            &direction_options(),
+            p.s.folder_sort_descending,
+            |st, v| st.folder_sort_descending = v,
+            p.ui,
+        ),
+    );
+    needs(folder_sort_on(p.s), row)
+}
+
+/// (Custom) Folders are kept apart and ordered on their own.
+const fn folder_sort_on(s: &Settings) -> bool {
+    s.folder_sort_own && !matches!(s.folders, FolderOrder::Mixed)
 }
 
 /// "Remember view for each folder": the switch, and next to it a way to forget every folder.

@@ -960,6 +960,39 @@ pub(super) static ROWS: &[Row] = &[
         &s.folders
     ))),
     Row::new(
+        (P::Browsing, G::ViewSort, 41),
+        "folder-sort-own",
+        "settings.folder_sort_own",
+        sorting::folder_sort_own,
+    )
+    .sub()
+    .words(&["folders", "sort", "separately"])
+    .holds(on_off!(folder_sort_own)),
+    Row::new(
+        (P::Browsing, G::ViewSort, 42),
+        "folder-sort-by",
+        "settings.folder_sort_by",
+        sorting::folder_sort_by,
+    )
+    .sub()
+    .words(&["folders", "sort"])
+    .holds(plain!(folder_sort_by, |s| label_of(
+        &sorting::folder_sort_by_options(),
+        &s.folder_sort_by
+    ))),
+    Row::new(
+        (P::Browsing, G::ViewSort, 43),
+        "folder-sort-direction",
+        "settings.folder_sort_direction",
+        sorting::folder_sort_direction,
+    )
+    .sub()
+    .words(&["folders", "sort", "direction"])
+    .holds(plain!(folder_sort_descending, |s| label_of(
+        &sorting::direction_options(),
+        &s.folder_sort_descending
+    ))),
+    Row::new(
         (P::Browsing, G::ViewSort, 50),
         "folder-views",
         "settings.folder_views",

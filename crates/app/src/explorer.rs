@@ -1934,6 +1934,8 @@ impl Explorer {
                 sort.mixed = self.sort.mixed;
                 sort.always_first = self.sort.always_first;
             }
+            // (Custom) The folders' own order is the setting's in every tab.
+            sort.folder_key = defaults.0.folder_key;
             if sort != self.sort {
                 self.apply_sort(sort, cx);
             }

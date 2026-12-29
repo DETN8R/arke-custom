@@ -176,6 +176,7 @@ const fn spec_of(view: FolderView, default: SortSpec) -> SortSpec {
         then: view.then,
         sections: None,
         group: None,
+        folder_key: default.folder_key,
     };
     match view.picked.folders {
         Some(order) => order.apply(spec),
@@ -326,7 +327,8 @@ impl Explorer {
         if self.is_downloads(path) {
             return (
                 SortSpec::by(SortColumn::Modified, false, sort.mixed)
-                    .with_always_first(sort.always_first),
+                    .with_always_first(sort.always_first)
+                    .with_folder_key(sort.folder_key),
                 view,
             );
         }

@@ -103,6 +103,11 @@ pub struct SortSpec {
     /// column's order and the keys above order the items within each. `None` when not grouping,
     /// or grouping by the primary column (which needs no more than the sort, and `sections`).
     pub group: Option<GroupKey>,
+    /// (Custom) Folders kept apart are ordered among themselves by this key instead of the
+    /// sort's own (folders by name while files go by date, say); ties fall back to name in its
+    /// direction. `None`: folders follow the sort's keys like files. Not used while the list is
+    /// grouped into date sections, whose merge needs both blocks in date order.
+    pub folder_key: Option<SortKey>,
 }
 
 /// Grouping by a column other than the sort's (#402).
@@ -327,7 +332,15 @@ impl SortSpec {
             then: [None; MAX_SORT_KEYS - 1],
             sections: None,
             group: None,
+            folder_key: None,
         }
+    }
+
+    /// (Custom) The same spec with folders ordered among themselves by `key` ([`Self::folder_key`]).
+    #[must_use]
+    pub const fn with_folder_key(mut self, key: Option<SortKey>) -> Self {
+        self.folder_key = key;
+        self
     }
 
     /// The same spec with folders leading in both directions (`true`) or as in File Explorer
@@ -394,7 +407,9 @@ impl SortSpec {
         } else {
             column.starts_ascending()
         };
-        Self::by(column, ascending, self.mixed).with_always_first(self.always_first)
+        Self::by(column, ascending, self.mixed)
+            .with_always_first(self.always_first)
+            .with_folder_key(self.folder_key)
     }
 
     /// Shift+click on a column header: a column already in the sort flips its direction; a new one
@@ -555,7 +570,19 @@ impl SortSpec {
                         Ordering::Less
                     };
                 }
-                _ => {}
+                // (Custom) Two folders, with an order of their own.
+                (true, true) => {
+                    if let Some(key) = self.folder_key.filter(|_| self.sections.is_none()) {
+                        let ord =
+                            directed_cmp(key.column, key.ascending, a, b, (sizes, pixels), types);
+                        if ord != Ordering::Equal {
+                            return ord;
+                        }
+                        let ord = name_cmp(a, b);
+                        return if key.ascending { ord } else { ord.reverse() };
+                    }
+                }
+                (false, false) => {}
             }
         }
         let ord = directed_cmp(self.column, self.ascending, a, b, (sizes, pixels), types);
@@ -615,6 +642,7 @@ impl SortSpec {
             // item is worked out once, and the sort costs about what it does ungrouped.
             let rest = Self {
                 sections: None,
+                folder_key: None,
                 ..*self
             };
             entries.sort_unstable_by(|a, b| rest.compare_with(a, b, &types));
@@ -1367,6 +1395,49 @@ mod tests {
             SortSpec::by(column, false, true).sort(&mut v);
             assert_eq!(names(&v), ["new.txt", "mid-dir", "old.txt", "old-dir"]);
         }
+    }
+
+    /// (Custom) Folders with an order of their own: by name while files go newest first, or the
+    /// other way round. A header click keeps it; mixed with files, it doesn't apply.
+    #[test]
+    fn folders_can_sort_by_their_own_key() {
+        use std::time::{Duration, UNIX_EPOCH};
+        let at = |name: &str, kind: EntryKind, secs: u64| {
+            Entry::new(
+                name,
+                kind,
+                1,
+                Some(UNIX_EPOCH + Duration::from_secs(secs)),
+                0,
+            )
+        };
+        let mut v = vec![
+            at("old.txt", EntryKind::File, 10),
+            at("b-dir", EntryKind::Dir, 20),
+            at("new.txt", EntryKind::File, 30),
+            at("a-dir", EntryKind::Dir, 5),
+        ];
+        let by_name = Some(SortKey {
+            column: SortColumn::Name,
+            ascending: true,
+        });
+        let newest = SortSpec::by(SortColumn::Modified, false, false)
+            .with_always_first(true)
+            .with_folder_key(by_name);
+        newest.sort(&mut v);
+        assert_eq!(names(&v), ["a-dir", "b-dir", "new.txt", "old.txt"]);
+        let named = newest
+            .toggled(SortColumn::Name)
+            .with_folder_key(Some(SortKey {
+                column: SortColumn::Modified,
+                ascending: false,
+            }));
+        assert_eq!(newest.toggled(SortColumn::Name).folder_key, by_name);
+        named.sort(&mut v);
+        assert_eq!(names(&v), ["b-dir", "a-dir", "new.txt", "old.txt"]);
+        let mixed = SortSpec::by(SortColumn::Modified, false, true).with_folder_key(by_name);
+        mixed.sort(&mut v);
+        assert_eq!(names(&v), ["new.txt", "b-dir", "old.txt", "a-dir"]);
     }
 
     /// Only the primary key decides where folders go; Shift+click keys never move them. By Type

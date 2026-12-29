@@ -9018,3 +9018,9 @@ settings.history_hide_favorites:
   en: Leave favorites out of History
 settings.history_new_tab:
   en: Open folders that aren't open yet in a new tab
+settings.folder_sort_own:
+  en: Sort folders separately
+settings.folder_sort_by:
+  en: Sort folders by
+settings.folder_sort_direction:
+  en: Folder sort direction

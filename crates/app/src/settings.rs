@@ -1291,6 +1291,13 @@ pub(crate) struct Settings {
     pub(crate) sort_by: SortBy,
     pub(crate) sort_descending: bool,
     pub(crate) folders: FolderOrder,
+    /// (Custom) Folders kept apart from files get an order of their own
+    /// ([`Self::folder_sort_by`], [`Self::folder_sort_descending`]) instead of the list's.
+    pub(crate) folder_sort_own: bool,
+    /// (Custom) The column the folders go by when [`Self::folder_sort_own`] is on.
+    pub(crate) folder_sort_by: SortBy,
+    /// (Custom) The folders' own order runs descending.
+    pub(crate) folder_sort_descending: bool,
     /// View mode for new tabs.
     pub(crate) default_view: ViewMode,
     /// Icon size of the Icons view for new tabs and folders with no view of their own (#477).
@@ -1627,6 +1634,9 @@ impl Default for Settings {
             sort_by: SortBy::default(),
             sort_descending: false,
             folders: FolderOrder::default(),
+            folder_sort_own: false,
+            folder_sort_by: SortBy::default(),
+            folder_sort_descending: false,
             default_view: ViewMode::default(),
             default_icon_size: IconSize::default(),
             remember_folder_views: true,
@@ -1736,6 +1746,15 @@ impl Settings {
             self.folders == FolderOrder::Mixed,
         )
         .with_always_first(self.folders == FolderOrder::AlwaysFirst)
+        .with_folder_key(self.folder_sort_key())
+    }
+
+    /// (Custom) The folders' own order, when they have one ([`Self::folder_sort_own`]).
+    pub(crate) fn folder_sort_key(&self) -> Option<arke_core::SortKey> {
+        self.folder_sort_own.then(|| arke_core::SortKey {
+            column: self.folder_sort_by.column(),
+            ascending: !self.folder_sort_descending,
+        })
     }
 
     /// The grouping of a folder that has none of its own (#1748, #1749). Off, the column is
